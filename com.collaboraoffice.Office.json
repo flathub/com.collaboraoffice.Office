@@ -20,7 +20,6 @@
     "--socket=wayland",
     "--socket=pulseaudio",
     "--socket=cups",
-    "--filesystem=xdg-documents",
     "--env=LIBO_FLATPAK=1",
     "--device=dri"
   ],
@@ -109,6 +108,7 @@
         }
       },
       "build-commands": [
+        "python3 scripts/create-product-sbom.py snapshot --tree /app --output sbom-preexisting.txt",
         "cd engine && ./autogen.sh --with-distro=CPLinuxQtFlatpak --prefix=$(pwd)/inst && make && make distro-pack-install && make cmd cmd='$(SRCDIR)/solenv/bin/assemble-flatpak.sh com.collaboraoffice.Office'",
         "autoreconf -vfi",
         "./configure --prefix=/app --enable-qtapp --disable-server --enable-ld --with-lo-builddir=$(pwd)/engine --with-lokit-path=$(pwd)/engine/include --with-lo-path=/app/collaboraoffice --with-vendor=\"Collabora Productivity Limited\" --with-app-name=\"Collabora Office\" --with-info-url=https://collaboraoffice.com/",
@@ -120,20 +120,21 @@
         "/collaboraoffice/LICENSE.html"
       ],
       "post-install": [
-        "python3 scripts/insert-coda-license.py /app/collaboraoffice/LICENSE.html CODA-THIRDPARTYLICENSES.html"
+        "python3 scripts/insert-coda-license.py /app/collaboraoffice/LICENSE.html CODA-THIRDPARTYLICENSES.html",
+        "make product-sbom PRODUCT_SBOM_STEP=stage PRODUCT_SBOM_ARGS=\"--platform flatpak --tree /app --staging /app/share/sbom/.staging --engine-root collaboraoffice/ --preexisting $(pwd)/sbom-preexisting.txt --exclude 'lib/debug/*' --exclude 'share/man/*'\""
       ],
       "sources": [
         {
           "type": "git",
           "url": "https://gerrit.collaboraoffice.com/online",
-          "tag": "coda-26.04.5.3-1",
-          "commit": "9a9894ea7008e918b0d0f2757e26d757a6ffb4e2"
+          "tag": "coda-26.04.6.4-1",
+          "commit": "be92144d0a4c68008152345708016caae83c8cc4"
         },
         {
           "type": "git",
           "url": "https://gerrit.collaboraoffice.com/translations",
-          "tag": "coda-26.04.5.3-1",
-          "commit": "86d77ba9008ada9629d231f4bfc2aa35aad1478f",
+          "tag": "coda-26.04.6.4-1",
+          "commit": "9ad36aab363b3cc291c597d9f7196bbe7754c9b9",
           "dest": "engine/translations"
         },
         {
@@ -333,11 +334,11 @@
           "dest-filename": "libe-book-0.1.4.tar.xz"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/libetonyek-0.1.13.tar.xz",
-          "sha256": "032b71cb597edd92a0b270b916188281bc35be55296b263f6817b29adbcb1709",
+          "url": "https://gerrit.collaboraoffice.com/src/libetonyek-0.1.15.tar.xz",
+          "sha256": "ba81a37e1be25dcaf73035c4a3cc4787a1e053b3272b2383ed3dec899c6a884f",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "libetonyek-0.1.13.tar.xz"
+          "dest-filename": "libetonyek-0.1.15.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/src/libexttextcat-3.4.8.tar.xz",
@@ -368,11 +369,11 @@
           "dest-filename": "liblangtag-0.6.8.tar.bz2"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/libmspub-0.1.5.tar.xz",
-          "sha256": "3671095f5a10bee8a755052a30576952c5b16d8b0f2ba9f2fb998338c18cb119",
+          "url": "https://gerrit.collaboraoffice.com/src/libmspub-0.1.6.tar.xz",
+          "sha256": "408eb742b172a0ccbd128a0ff6402eee495839cd905198ce2b3f2607bba617f4",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "libmspub-0.1.5.tar.xz"
+          "dest-filename": "libmspub-0.1.6.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/src/libmwaw-0.3.23.tar.xz",
@@ -396,11 +397,11 @@
           "dest-filename": "libpagemaker-0.0.4.tar.xz"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/librevenge-0.0.6.tar.bz2",
-          "sha256": "52a65e904d255dbdd97a8b7bb28d6574e14f999eb01416aff004502406d0904d",
+          "url": "https://gerrit.collaboraoffice.com/src/librevenge-0.0.7.tar.xz",
+          "sha256": "8ffaf60e29ba53a2becb662502987044d718cd5a79ee0dee173a8839b0f31360",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "librevenge-0.0.6.tar.bz2"
+          "dest-filename": "librevenge-0.0.7.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/src/libstaroffice-0.0.8.tar.xz",
@@ -410,11 +411,11 @@
           "dest-filename": "libstaroffice-0.0.8.tar.xz"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/libvisio-0.1.11.tar.xz",
-          "sha256": "2a6efd40b6d9dbcb70fba3be53112366882ba97b57151df3698dfa478c8d8dd3",
+          "url": "https://gerrit.collaboraoffice.com/src/libvisio-0.1.12.tar.xz",
+          "sha256": "f59fa2e3baf95475256fe84ea0aa1214f43940bae94424f4026b2d633933df01",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "libvisio-0.1.11.tar.xz"
+          "dest-filename": "libvisio-0.1.12.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/src/libwpd-0.10.3.tar.xz",
@@ -431,11 +432,11 @@
           "dest-filename": "libwpg-0.3.4.tar.xz"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/libwps-0.4.14.tar.xz",
-          "sha256": "365b968e270e85a8469c6b160aa6af5619a4e6c995dbb04c1ecc1b4dd13e80de",
+          "url": "https://gerrit.collaboraoffice.com/src/libwps-0.4.15.tar.xz",
+          "sha256": "5b29f1ccd5a0f0737d0f8ff49a1f1c01f5988833c028e7882525136c40674ccc",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "libwps-0.4.14.tar.xz"
+          "dest-filename": "libwps-0.4.15.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/src/libzmf-0.0.2.tar.xz",
@@ -725,11 +726,11 @@
           "dest-filename": "phc-winner-argon2-20190702.tar.gz"
         },
         {
-          "url": "https://gerrit.collaboraoffice.com/src/libeot-0.01.tar.bz2",
-          "sha256": "cf5091fa8e7dcdbe667335eb90a2cfdd0a3fe8f8c7c8d1ece44d9d055736a06a",
+          "url": "https://gerrit.collaboraoffice.com/src/libeot-0.0.4.tar.xz",
+          "sha256": "38e99b743aa45f2ecf510154a936b77ed5f44b144e8aed3005dc444fd55d514e",
           "type": "file",
           "dest": "engine/external/tarballs",
-          "dest-filename": "libeot-0.01.tar.bz2"
+          "dest-filename": "libeot-0.0.4.tar.xz"
         },
         {
           "url": "https://gerrit.collaboraoffice.com/extern/f543e6e2d7275557a839a164941c0a86e5f2c3f2a0042bfc434c88c6dde9e140-opens___.ttf",
@@ -748,18 +749,10 @@
       ]
     },
     {
-      "name": "collabora-office-branding",
+      "name": "collabora-office-sbom",
       "buildsystem": "simple",
       "build-commands": [
-        "cp -a online-theme /app/collaboraoffice/share/theme_definitions/online/",
-        "cp -a branding* images welcome /app/share/coolwsd/browser/dist/"
-      ],
-      "sources": [
-        {
-          "type": "archive",
-          "url": "https://www.collaboraoffice.com/downloads/collabora-office-brand/collabora-office-brand-26.04.5.3.tar.gz",
-          "sha256": "845680493e22df8ff4c6f92c6cc50d73890ee77a345693faac9724082842aefe"
-        }
+        "python3 /app/share/sbom/.staging/create-product-sbom.py finalize --tree /app --staging /app/share/sbom/.staging"
       ]
     }
   ]
